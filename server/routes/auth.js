@@ -1,0 +1,9 @@
+import {Router} from 'express';import bcrypt from 'bcryptjs';import rateLimit from 'express-rate-limit';import {User} from '../models/index.js';import {auth,issue,clear,publicUser} from '../middleware/auth.js';import {assert,wrap,text,validEmail,password} from '../utils/core.js';
+const r=Router();const limit=rateLimit({windowMs:15*60*1000,limit:40,message:{error:'Too many attempts. Try again later.'}});
+r.post('/register',limit,wrap(async(req,res)=>{const name=text(req.body.name,'Name',80),email=validEmail(req.body.email),pass=password(req.body.password);assert(!await User.exists({email}),409,'Email already registered');const u=await User.create({name,email,passwordHash:await bcrypt.hash(pass,12),role:'customer'});issue(res,u);res.status(201).json(publicUser(u));}));
+r.post('/login',limit,wrap(async(req,res)=>{const email=validEmail(req.body.email);const u=await User.findOne({email}).select('+passwordHash +tokenVersion');assert(u&&typeof req.body.password==='string'&&await bcrypt.compare(req.body.password,u.passwordHash),401,'Invalid email or password');issue(res,u);res.json(publicUser(u));}));
+r.post('/logout',(req,res)=>{clear(res);res.json({message:'Signed out'});});
+r.get('/me',auth,(req,res)=>res.json(publicUser(req.user)));
+r.patch('/me',auth,wrap(async(req,res)=>{req.user.name=text(req.body.name,'Name',80);await req.user.save();res.json(publicUser(req.user));}));
+r.patch('/password',auth,limit,wrap(async(req,res)=>{const u=await User.findById(req.user._id).select('+passwordHash +tokenVersion');assert(typeof req.body.current==='string'&&await bcrypt.compare(req.body.current,u.passwordHash),400,'Current password incorrect');u.passwordHash=await bcrypt.hash(password(req.body.password),12);u.tokenVersion++;await u.save();issue(res,u);res.json({message:'Password changed'});}));
+export default r;

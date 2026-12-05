@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {integer,text,validEmail,password,totalOf,nextStatuses} from '../utils/core.js';
+test('quantity rejects negative and fractional values',()=>{assert.throws(()=>integer(-1,'Quantity',0,99));assert.throws(()=>integer(1.5,'Quantity',0,99));assert.equal(integer(2,'Quantity',0,99),2);});
+test('input validation rejects missing fields',()=>{assert.throws(()=>text('  ','Name'));assert.throws(()=>validEmail('abc'));assert.throws(()=>password('123'));assert.equal(validEmail(' DEMO@EXAMPLE.COM '),'demo@example.com');});
+test('totals calculated using integer paise',()=>{assert.equal(totalOf([{price:19900,quantity:2},{price:34900,quantity:1}]),74700);});
+test('only valid order transitions are available',()=>{assert.deepEqual(nextStatuses('Placed'),['Confirmed','Cancelled']);assert.deepEqual(nextStatuses('Shipped'),['Delivered']);assert.deepEqual(nextStatuses('Delivered'),[]);assert.deepEqual(nextStatuses('Cancelled'),[]);});
