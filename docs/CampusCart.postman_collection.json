@@ -1,0 +1,311 @@
+{
+  "info": {
+    "name": "CampusCart Local API",
+    "description": "Use Postman cookie jar. Set IDs from prior response, variant from product details, and a new checkoutKey for each new order. Run requests in relevant order.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api"
+    },
+    {
+      "key": "productId",
+      "value": ""
+    },
+    {
+      "key": "variant",
+      "value": ""
+    },
+    {
+      "key": "addressId",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "categoryId",
+      "value": ""
+    },
+    {
+      "key": "checkoutKey",
+      "value": "demo-checkout-001"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health",
+        "header": []
+      }
+    },
+    {
+      "name": "Register customer",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Sample Student\",\n  \"email\": \"new@example.test\",\n  \"password\": \"SamplePass123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Login customer",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"customer@campuscart.test\",\n  \"password\": \"CampusDemo@123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Catalogue",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products",
+        "header": []
+      }
+    },
+    {
+      "name": "Categories",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/categories",
+        "header": []
+      }
+    },
+    {
+      "name": "Product details",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products/{{productId}}",
+        "header": []
+      }
+    },
+    {
+      "name": "Cart",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/customer/cart",
+        "header": []
+      }
+    },
+    {
+      "name": "Add to cart",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/customer/cart/items",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"variant\": \"{{variant}}\",\n  \"quantity\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Wishlist",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/customer/wishlist/{{productId}}",
+        "header": []
+      }
+    },
+    {
+      "name": "Addresses",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/customer/addresses",
+        "header": []
+      }
+    },
+    {
+      "name": "Checkout",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/customer/checkout",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"addressId\": \"{{addressId}}\",\n  \"payment\": \"mock-success\",\n  \"checkoutKey\": \"{{checkoutKey}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Orders",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/customer/orders",
+        "header": []
+      }
+    },
+    {
+      "name": "Customer denied admin",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/stats",
+        "header": []
+      }
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/logout",
+        "header": []
+      }
+    },
+    {
+      "name": "Login admin",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@campuscart.test\",\n  \"password\": \"CampusDemo@123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Admin stats",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/stats",
+        "header": []
+      }
+    },
+    {
+      "name": "Create category",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/categories",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Demo category\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Create product",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/products",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Demo Product\",\n  \"description\": \"Sample item\",\n  \"price\": 49900,\n  \"stock\": 10,\n  \"categoryId\": \"{{categoryId}}\",\n  \"images\": [\n    \"/products/notebook.svg\"\n  ],\n  \"variants\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Admin orders",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/orders",
+        "header": []
+      }
+    },
+    {
+      "name": "Confirm order",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/admin/orders/{{orderId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Confirmed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
